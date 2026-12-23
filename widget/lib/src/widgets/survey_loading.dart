@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Displays a loading indicator while survey data is being fetched.
 class SurveyLoading extends StatelessWidget {

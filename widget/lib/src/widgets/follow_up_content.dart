@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
 import 'package:form_concierge_client/form_concierge_client.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'questions/image_upload_question.dart';
 
@@ -73,9 +73,8 @@ class FollowUpContent extends StatelessWidget {
         const SizedBox(height: 8),
         Text(
           FormContentMessages.text(locale, 'followUpSubtitle'),
-          style: Theme.of(
-            context,
-          ).textTheme.bodyMedium?.copyWith(color: colorScheme.onSurfaceVariant),
+          style: Theme.of(context).textTheme.bodyMedium
+              ?.copyWith(color: colorScheme.onSurfaceVariant),
         ),
         const SizedBox(height: 24),
         for (final item in followUp.items)

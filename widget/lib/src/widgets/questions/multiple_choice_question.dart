@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
 import 'package:form_concierge_client/form_concierge_client.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// An input that lets the respondent select several choices.
 class MultipleChoiceQuestion extends StatelessWidget {

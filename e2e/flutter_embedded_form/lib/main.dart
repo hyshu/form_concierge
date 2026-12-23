@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
 import 'package:form_concierge/form_concierge.dart';
+import 'package:material_ui/material_ui.dart';
 
 late final Client client;
 
@@ -67,9 +67,8 @@ class HomePage extends StatelessWidget {
       context,
     ).push<bool>(MaterialPageRoute(builder: (context) => const SurveyPage()));
     if (!context.mounted || submitted != true) return;
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(const SnackBar(content: Text('Survey submitted!')));
+    ScaffoldMessenger.of(context)
+        .showSnackBar(const SnackBar(content: Text('Survey submitted!')));
   }
 }
 
