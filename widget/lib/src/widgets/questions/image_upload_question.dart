@@ -1,8 +1,8 @@
 import 'dart:typed_data';
 
-import 'package:flutter/material.dart';
 import 'package:form_concierge_client/form_concierge_client.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Image bytes chosen for upload (or returned from host-side processing).
 class PickedSurveyImage {
@@ -28,8 +28,9 @@ class PickedSurveyImage {
 ///
 /// Return a (possibly compressed/resized) image to upload, or `null` to skip
 /// that image without failing the whole batch.
-typedef ProcessSurveyImage =
-    Future<PickedSurveyImage?> Function(PickedSurveyImage image);
+typedef ProcessSurveyImage = Future<PickedSurveyImage?> Function(
+  PickedSurveyImage image,
+);
 
 /// Local image selection + upload for [QuestionType.imageUpload].
 class ImageUploadQuestion extends StatefulWidget {
@@ -121,9 +122,8 @@ class _ImageUploadQuestionState extends State<ImageUploadQuestion> {
             widget.locale,
             'maxPhotosReached',
           ).replaceAll('{count}', '${widget.maxFiles}'),
-          style: Theme.of(
-            context,
-          ).textTheme.bodySmall?.copyWith(color: colorScheme.onSurfaceVariant),
+          style: Theme.of(context).textTheme.bodySmall
+              ?.copyWith(color: colorScheme.onSurfaceVariant),
         ),
         const SizedBox(height: 8),
         OutlinedButton.icon(

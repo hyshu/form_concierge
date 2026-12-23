@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
 import 'package:form_concierge_client/form_concierge_client.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Displays confirmation after a survey is submitted.
 class SurveyCompleted extends StatelessWidget {

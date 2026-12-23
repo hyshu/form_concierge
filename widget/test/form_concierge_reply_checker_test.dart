@@ -27,34 +27,31 @@ void main() {
       expect(result.hasNewReplies, isTrue);
     });
 
-    test(
-      'hasNewReplies compares latest server timestamp with local seen timestamp',
-      () {
-        final latest = DateTime.parse(latestIso);
+    test('hasNewReplies compares latest server timestamp with local seen timestamp', () {
+      final latest = DateTime.parse(latestIso);
 
-        expect(
-          FormConciergeReplyCheckResult(
-            latestReplyAt: latest,
-            lastSeenReplyAt: latest.subtract(const Duration(seconds: 1)),
-          ).hasNewReplies,
-          isTrue,
-        );
-        expect(
-          FormConciergeReplyCheckResult(
-            latestReplyAt: latest,
-            lastSeenReplyAt: latest,
-          ).hasNewReplies,
-          isFalse,
-        );
-        expect(
-          FormConciergeReplyCheckResult(
-            latestReplyAt: latest,
-            lastSeenReplyAt: latest.add(const Duration(seconds: 1)),
-          ).hasNewReplies,
-          isFalse,
-        );
-      },
-    );
+      expect(
+        FormConciergeReplyCheckResult(
+          latestReplyAt: latest,
+          lastSeenReplyAt: latest.subtract(const Duration(seconds: 1)),
+        ).hasNewReplies,
+        isTrue,
+      );
+      expect(
+        FormConciergeReplyCheckResult(
+          latestReplyAt: latest,
+          lastSeenReplyAt: latest,
+        ).hasNewReplies,
+        isFalse,
+      );
+      expect(
+        FormConciergeReplyCheckResult(
+          latestReplyAt: latest,
+          lastSeenReplyAt: latest.add(const Duration(seconds: 1)),
+        ).hasNewReplies,
+        isFalse,
+      );
+    });
   });
 
   group('FormConciergeReplyChecker', () {

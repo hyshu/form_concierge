@@ -2,10 +2,9 @@ import 'dart:async';
 
 import 'package:cloudflare_turnstile/cloudflare_turnstile.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:form_concierge/form_concierge.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 const _apiUrl = String.fromEnvironment(
@@ -86,9 +85,7 @@ class _FlutterMobileFullAppState extends State<FlutterMobileFullApp> {
       supportedLocales: ExampleStrings.supportedLocales,
       localizationsDelegates: const [
         ExampleStringsDelegate(),
-        GlobalMaterialLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
+        ...GlobalMaterialLocalizations.delegates,
       ],
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(seedColor: Colors.teal),
@@ -534,9 +531,8 @@ class _FlutterMobileFullHomePageState extends State<FlutterMobileFullHomePage> {
   }
 
   void _showSnack(String message) {
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(SnackBar(content: Text(message)));
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(message)));
   }
 }
 
@@ -653,9 +649,9 @@ class _RepliesScreenState extends State<RepliesScreen> {
                         reply.createdAt.toLocal().toIso8601String(),
                         style: Theme.of(context).textTheme.labelMedium
                             ?.copyWith(
-                              color: Theme.of(
-                                context,
-                              ).colorScheme.onSurfaceVariant,
+                              color: Theme.of(context)
+                                  .colorScheme
+                                  .onSurfaceVariant,
                             ),
                       ),
                       const SizedBox(height: 8),
@@ -910,21 +906,18 @@ class ExampleStringsDelegate extends LocalizationsDelegate<ExampleStrings> {
 const _values = {
   'en': {
     'title': 'Flutter Mobile Full',
-    'overview':
-        'Full mobile sample using SharedPreferences, secure storage, localized UI, callbacks, metadata, device info, and reply checks.',
+    'overview': 'Full mobile sample using SharedPreferences, secure storage, localized UI, callbacks, metadata, device info, and reply checks.',
     'connection': 'Connection',
     'api_url': 'API URL',
     'project_slug': 'Project slug',
     'project_slug_required': 'Project slug is required.',
     'survey_slug': 'Survey slug',
-    'survey_slug_helper':
-        'Preferred. Leave empty to use survey ID or the first published survey.',
+    'survey_slug_helper': 'Preferred. Leave empty to use survey ID or the first published survey.',
     'survey_id': 'Survey ID',
     'survey_id_helper': 'Optional fallback for older survey URLs.',
     'localization': 'Localization',
     'form_language': 'Form language',
-    'localization_note':
-        'The selected locale is saved in SharedPreferences and passed to the embedded form.',
+    'localization_note': 'The selected locale is saved in SharedPreferences and passed to the embedded form.',
     'show_locale_picker': 'Show locale picker inside form',
     'show_locale_picker_note': 'Demonstrates the showLocalePicker host option.',
     'storage': 'Storage',
@@ -952,8 +945,7 @@ const _values = {
     'clear_state': 'Clear local state',
     'app_language': 'App language',
     'survey': 'Survey',
-    'survey_footer':
-        'Host-provided footer. Images pass through the processImage hook before upload.',
+    'survey_footer': 'Host-provided footer. Images pass through the processImage hook before upload.',
     'submitted': 'Survey submitted with {count} main-form answers.',
     'token_required': 'Submit once to create an anonymous token.',
     'seen_saved': 'Latest reply marked seen.',
@@ -963,8 +955,7 @@ const _values = {
   },
   'ja': {
     'title': 'モバイル全部入りサンプル',
-    'overview':
-        'SharedPreferences、Secure Storage、ローカライズ、callbacks、metadata、device info、返信確認を使う全部入りモバイルサンプルです。',
+    'overview': 'SharedPreferences、Secure Storage、ローカライズ、callbacks、metadata、device info、返信確認を使う全部入りモバイルサンプルです。',
     'connection': '接続',
     'api_url': 'API URL',
     'project_slug': 'プロジェクト slug',

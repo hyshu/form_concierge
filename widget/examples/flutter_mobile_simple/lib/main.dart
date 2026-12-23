@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
 import 'package:form_concierge/form_concierge.dart';
+import 'package:material_ui/material_ui.dart';
 
 const _apiUrl = String.fromEnvironment(
   'FORM_CONCIERGE_API_URL',
@@ -74,9 +74,8 @@ class HomePage extends StatelessWidget {
       MaterialPageRoute(builder: (context) => SurveyScreen(client: client)),
     );
     if (!context.mounted || submitted != true) return;
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(const SnackBar(content: Text('Form submitted')));
+    ScaffoldMessenger.of(context)
+        .showSnackBar(const SnackBar(content: Text('Form submitted')));
   }
 }
 
