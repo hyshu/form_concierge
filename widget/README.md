@@ -8,6 +8,8 @@ Form Concierge is a self-hosted survey platform for Flutter, backed by Cloudflar
 
 The package exports both the Flutter widget and the Dart client API.
 
+Since 0.4.1, use Flutter 3.47+ with Dart 3.13+ and import `package:material_ui/material_ui.dart` for the host `MaterialApp` and `Scaffold`. Apps using the SDK Material widgets can stay on 0.4.0 until they migrate.
+
 ## Features
 
 - Native Flutter survey UI

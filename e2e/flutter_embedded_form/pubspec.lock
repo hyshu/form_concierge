@@ -160,7 +160,7 @@ packages:
       path: "../../widget"
       relative: true
     source: path
-    version: "0.4.0"
+    version: "0.4.1"
   form_concierge_client:
     dependency: "direct overridden"
     description:
