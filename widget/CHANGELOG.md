@@ -1,3 +1,7 @@
+## 0.4.1
+
+- Migrate survey widgets to `material_ui`. Host apps should use its `MaterialApp` and `Scaffold` so form fields inherit the correct theme and localizations. Requires Flutter 3.47 or later and Dart 3.13 or later.
+
 ## 0.4.0
 
 - Expose survey creation options for administrator email notifications and
