@@ -133,6 +133,9 @@ ResponseListManager responseListManagerCapsule(CapsuleHandle use) {
   );
 }
 
+/// Result of a request to remove one specific latest reply.
+enum ReplyDeletionResult { deleted, changed, failed }
+
 /// Manager class for response list operations.
 class ResponseListManager {
   /// Reads the current state for the supplied record identifier.
@@ -254,16 +257,15 @@ class ResponseListManager {
   Future<void> loadRepliesForResponse(int surveyId, int responseId) async {
     final state = getState(surveyId);
     final cachedReplies = state.repliesByResponseId[responseId];
-    int? expectedReplyCount;
-    for (final response in state.responses) {
-      if (response.id == responseId) {
-        expectedReplyCount = response.replyCount;
-        break;
-      }
-    }
+    final response = state.responses
+        .where((r) => r.id == responseId)
+        .firstOrNull;
+    final latestId = response?.latestReplyId;
     final cacheIsCurrent =
         cachedReplies != null &&
-        cachedReplies.length >= (expectedReplyCount ?? cachedReplies.length);
+        (response == null || cachedReplies.length == response.replyCount) &&
+        (latestId == null ||
+            cachedReplies.any((reply) => reply.id == latestId));
     if (cacheIsCurrent || state.loadingReplyIds.contains(responseId)) {
       return;
     }
@@ -323,6 +325,40 @@ class ResponseListManager {
       () => _client.responseAnalytics.deleteResponse(responseId),
       'Failed to delete response',
     );
+  }
+
+  /// Refresh the current page and any open reply history, including on conflicts.
+  Future<ReplyDeletionResult> deleteLatestReply(
+    int surveyId,
+    int responseId,
+    int replyId,
+  ) async {
+    var result = ReplyDeletionResult.deleted;
+    try {
+      await _client.responseAnalytics.deleteLatestReply(responseId, replyId);
+    } on ApiException catch (error) {
+      if (error.statusCode != 409) return ReplyDeletionResult.failed;
+      result = ReplyDeletionResult.changed;
+    } on Exception {
+      return ReplyDeletionResult.failed;
+    }
+
+    final state = getState(surveyId);
+    final hadHistory = state.repliesByResponseId.containsKey(responseId);
+    if (hadHistory) {
+      _setState(
+        surveyId,
+        state.copyWith(
+          repliesByResponseId: {...state.repliesByResponseId}
+            ..remove(responseId),
+        ),
+      );
+    }
+    await Future.wait([
+      loadResponses(surveyId, page: state.currentPage),
+      if (hadHistory) loadRepliesForResponse(surveyId, responseId),
+    ]);
+    return result;
   }
 
   /// Send an admin reply to the anonymous account behind a response.

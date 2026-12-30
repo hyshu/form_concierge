@@ -300,6 +300,9 @@ class SurveyResponse {
   /// The number of administrator replies attached to the response.
   final int replyCount;
 
+  /// The most recent reply in the admin list. Absent on older servers.
+  final int? latestReplyId;
+
   /// Creates SurveyResponse with the supplied values.
   const SurveyResponse({
     this.id,
@@ -312,6 +315,7 @@ class SurveyResponse {
     this.metadata,
     this.followUp,
     this.replyCount = 0,
+    this.latestReplyId,
   });
 
   /// Decodes SurveyResponse from its JSON representation.
@@ -326,6 +330,9 @@ class SurveyResponse {
     metadata: _map(json['metadata']),
     followUp: _optionalObject(json['followUp'], FollowUp.fromJson),
     replyCount: json['replyCount'] == null ? 0 : _int(json['replyCount']),
+    latestReplyId: json['latestReplyId'] == null
+        ? null
+        : _int(json['latestReplyId']),
   );
 
   /// Returns the JSON representation used by the API.
@@ -340,6 +347,7 @@ class SurveyResponse {
     'metadata': metadata,
     'followUp': followUp?.toJson(),
     'replyCount': replyCount,
+    'latestReplyId': latestReplyId,
   });
 }
 

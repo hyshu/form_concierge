@@ -118,6 +118,13 @@ const adminLocalizedValues = <String, Map<String, String>>{
     "Reply": "Antworten",
     "Replies": "Antworten",
     "Replied": "Beantwortet",
+    "Delete reply": "Rückmeldung löschen",
+    "Delete latest reply confirmation":
+        "Nur die neueste Rückmeldung zu dieser Antwort löschen? Dieser Vorgang kann nicht rückgängig gemacht werden.",
+    "Reply deleted": "Rückmeldung gelöscht",
+    "Latest reply changed":
+        "Die neueste Rückmeldung hat sich geändert. Prüfen Sie die Rückmeldungen und versuchen Sie es erneut.",
+    "Failed to delete reply": "Rückmeldung konnte nicht gelöscht werden",
     "Delete response": "Antwort löschen",
     "Email service is not configured. Contact your administrator to enable SMTP settings.":
         "Der E-Mail-Dienst ist nicht konfiguriert. Kontaktiere den Administrator, um SMTP zu aktivieren.",
@@ -609,6 +616,13 @@ const adminLocalizedValues = <String, Map<String, String>>{
     "Reply": "Reply",
     "Replies": "Replies",
     "Replied": "Replied",
+    "Delete reply": "Delete reply",
+    "Delete latest reply confirmation":
+        "Delete only the latest reply to this response? This cannot be undone.",
+    "Reply deleted": "Reply deleted",
+    "Latest reply changed":
+        "The latest reply changed. Review the replies before trying again.",
+    "Failed to delete reply": "Failed to delete reply",
     "Delete response": "Delete response",
     "Email service is not configured. Contact your administrator to enable SMTP settings.":
         "Email service is not configured. Contact your administrator to enable SMTP settings.",
@@ -1051,6 +1065,13 @@ const adminLocalizedValues = <String, Map<String, String>>{
     "Reply": "Responder",
     "Replies": "Respuestas",
     "Replied": "Respondido",
+    "Delete reply": "Eliminar mensaje",
+    "Delete latest reply confirmation":
+        "¿Quieres eliminar solo el último mensaje enviado para esta respuesta? Esta acción no se puede deshacer.",
+    "Reply deleted": "Mensaje eliminado",
+    "Latest reply changed":
+        "El último mensaje ha cambiado. Revisa los mensajes antes de volver a intentarlo.",
+    "Failed to delete reply": "No se pudo eliminar el mensaje",
     "Delete response": "Eliminar respuesta",
     "Email service is not configured. Contact your administrator to enable SMTP settings.":
         "El servicio de correo no está configurado. Contacta al administrador para habilitar SMTP.",
@@ -1513,6 +1534,13 @@ const adminLocalizedValues = <String, Map<String, String>>{
     "Reply": "Répondre",
     "Replies": "Réponses",
     "Replied": "Répondu",
+    "Delete reply": "Supprimer le message",
+    "Delete latest reply confirmation":
+        "Supprimer uniquement le dernier message envoyé à cette personne pour cette réponse ? Cette action est irréversible.",
+    "Reply deleted": "Message supprimé",
+    "Latest reply changed":
+        "Le dernier message a changé. Vérifiez les messages avant de réessayer.",
+    "Failed to delete reply": "Impossible de supprimer le message",
     "Delete response": "Supprimer la réponse",
     "Email service is not configured. Contact your administrator to enable SMTP settings.":
         "Le service d'e-mail n'est pas configuré. Contactez votre administrateur pour activer SMTP.",
@@ -1992,6 +2020,13 @@ const adminLocalizedValues = <String, Map<String, String>>{
     "Reply": "Rispondi",
     "Replies": "Risposte",
     "Replied": "Risposto",
+    "Delete reply": "Elimina messaggio",
+    "Delete latest reply confirmation":
+        "Eliminare solo l’ultimo messaggio inviato per questa risposta? L’operazione è irreversibile.",
+    "Reply deleted": "Messaggio eliminato",
+    "Latest reply changed":
+        "L’ultimo messaggio è cambiato. Controlla i messaggi prima di riprovare.",
+    "Failed to delete reply": "Impossibile eliminare il messaggio",
     "Delete response": "Elimina risposta",
     "Email service is not configured. Contact your administrator to enable SMTP settings.":
         "Il servizio email non è configurato. Contatta l'amministratore per abilitare SMTP.",
@@ -2456,6 +2491,11 @@ const adminLocalizedValues = <String, Map<String, String>>{
     "Reply": "返信",
     "Replies": "返信",
     "Replied": "返信済み",
+    "Delete reply": "返信を削除",
+    "Delete latest reply confirmation": "この回答への最新の返信を1件だけ削除しますか？この操作は元に戻せません。",
+    "Reply deleted": "返信を削除しました",
+    "Latest reply changed": "最新の返信が変わったため削除できませんでした。返信内容をご確認ください。",
+    "Failed to delete reply": "返信を削除できませんでした",
     "Delete response": "回答を削除",
     "Email service is not configured. Contact your administrator to enable SMTP settings.":
         "メールサービスが設定されていません。SMTP設定を有効にするには管理者に連絡してください。",
@@ -2872,6 +2912,12 @@ const adminLocalizedValues = <String, Map<String, String>>{
     "Reply": "답장",
     "Replies": "답장",
     "Replied": "답장 완료",
+    "Delete reply": "답글 삭제",
+    "Delete latest reply confirmation":
+        "이 응답의 가장 최근 답글 한 개만 삭제하시겠습니까? 이 작업은 되돌릴 수 없습니다.",
+    "Reply deleted": "답글을 삭제했습니다",
+    "Latest reply changed": "최신 답글이 변경되었습니다. 답글을 확인한 후 다시 시도하세요.",
+    "Failed to delete reply": "답글을 삭제하지 못했습니다",
     "Delete response": "응답 삭제",
     "Email service is not configured. Contact your administrator to enable SMTP settings.":
         "이메일 서비스가 설정되지 않았습니다. SMTP 설정을 활성화하려면 관리자에게 문의하세요.",
@@ -3293,6 +3339,13 @@ const adminLocalizedValues = <String, Map<String, String>>{
     "Reply": "ตอบกลับ",
     "Replies": "การตอบกลับ",
     "Replied": "ตอบกลับแล้ว",
+    "Delete reply": "ลบข้อความตอบกลับ",
+    "Delete latest reply confirmation":
+        "ลบเฉพาะข้อความตอบกลับล่าสุดของคำตอบนี้ใช่ไหม การดำเนินการนี้ไม่สามารถย้อนกลับได้",
+    "Reply deleted": "ลบข้อความตอบกลับแล้ว",
+    "Latest reply changed":
+        "ข้อความตอบกลับล่าสุดเปลี่ยนไป โปรดตรวจสอบข้อความก่อนลองอีกครั้ง",
+    "Failed to delete reply": "ลบข้อความตอบกลับไม่สำเร็จ",
     "Delete response": "ลบคำตอบ",
     "Email service is not configured. Contact your administrator to enable SMTP settings.":
         "บริการอีเมลยังไม่ได้ตั้งค่า ติดต่อผู้ดูแลระบบเพื่อเปิดใช้ SMTP",
@@ -3734,6 +3787,13 @@ const adminLocalizedValues = <String, Map<String, String>>{
     "Reply": "Yanıtla",
     "Replies": "Yanıtlar",
     "Replied": "Yanıtlandı",
+    "Delete reply": "Mesajı sil",
+    "Delete latest reply confirmation":
+        "Bu yanıta gönderilen yalnızca son mesaj silinsin mi? Bu işlem geri alınamaz.",
+    "Reply deleted": "Mesaj silindi",
+    "Latest reply changed":
+        "Son mesaj değişti. Tekrar denemeden önce mesajları gözden geçirin.",
+    "Failed to delete reply": "Mesaj silinemedi",
     "Delete response": "Yanıtı sil",
     "Email service is not configured. Contact your administrator to enable SMTP settings.":
         "E-posta hizmeti yapılandırılmamış. SMTP ayarlarını etkinleştirmek için yöneticinizle iletişime geçin.",
@@ -4184,6 +4244,11 @@ const adminLocalizedValues = <String, Map<String, String>>{
     "Reply": "回复",
     "Replies": "回复",
     "Replied": "已回复",
+    "Delete reply": "删除回复",
+    "Delete latest reply confirmation": "确定只删除这条答卷的最新一条回复吗？此操作无法撤销。",
+    "Reply deleted": "已删除回复",
+    "Latest reply changed": "最新回复已更改。请查看回复后重试。",
+    "Failed to delete reply": "无法删除回复",
     "Delete response": "删除回答",
     "Email service is not configured. Contact your administrator to enable SMTP settings.":
         "尚未配置邮件服务。请联系管理员启用 SMTP 设置。",
@@ -4592,6 +4657,11 @@ const adminLocalizedValues = <String, Map<String, String>>{
     "Reply": "回覆",
     "Replies": "回覆",
     "Replied": "已回覆",
+    "Delete reply": "刪除回覆",
+    "Delete latest reply confirmation": "確定只刪除這份答卷的最新一則回覆嗎？此操作無法復原。",
+    "Reply deleted": "已刪除回覆",
+    "Latest reply changed": "最新回覆已變更。請查看回覆後再試一次。",
+    "Failed to delete reply": "無法刪除回覆",
     "Delete response": "刪除回答",
     "Email service is not configured. Contact your administrator to enable SMTP settings.":
         "尚未設定郵件服務。請聯絡管理員啟用 SMTP 設定。",

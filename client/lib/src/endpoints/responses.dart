@@ -122,6 +122,16 @@ class ResponseAnalyticsEndpoint {
     return AdminReply.fromJson(json);
   }
 
+  /// Deletes the confirmed reply only if it is still the latest for this response.
+  /// A stale ID results in a 409 [ApiException].
+  Future<void> deleteLatestReply(int responseId, int replyId) async {
+    await _client.request(
+      'DELETE',
+      '/api/admin/responses/$responseId/replies/$replyId',
+      authenticated: true,
+    );
+  }
+
   /// Lists administrator replies attached to a response.
   Future<List<AdminReply>> getReplies(int responseId) async {
     final json = await _client.request(

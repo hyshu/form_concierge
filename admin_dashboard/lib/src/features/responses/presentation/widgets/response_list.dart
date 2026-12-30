@@ -69,6 +69,9 @@ class ResponseList extends StatelessWidget {
   /// Called when the user requests deletion of this item.
   final void Function(SurveyResponse response) onDelete;
 
+  /// Called with the response and latest reply IDs shown in the current list.
+  final void Function(int responseId, int replyId) onDeleteReply;
+
   /// Called when the user starts composing a reply to a response.
   final void Function(SurveyResponse response) onReply;
 
@@ -98,6 +101,7 @@ class ResponseList extends StatelessWidget {
     required this.onPageChange,
     required this.onDelete,
     required this.onReply,
+    required this.onDeleteReply,
     required this.onExpandAnswers,
   });
 
@@ -162,6 +166,10 @@ class ResponseList extends StatelessWidget {
                 answerTranslations: answerTranslations,
                 onDelete: () => onDelete(response),
                 onReply: () => onReply(response),
+                onDeleteReply:
+                    responseId == null || response.latestReplyId == null
+                    ? null
+                    : () => onDeleteReply(responseId, response.latestReplyId!),
                 onExpand: responseId == null
                     ? null
                     : () => onExpandAnswers(responseId),
@@ -228,6 +236,7 @@ class _ResponseTile extends StatelessWidget {
   final AnswerTranslationBindings? answerTranslations;
   final VoidCallback onDelete;
   final VoidCallback onReply;
+  final VoidCallback? onDeleteReply;
   final VoidCallback? onExpand;
 
   const _ResponseTile({
@@ -247,6 +256,7 @@ class _ResponseTile extends StatelessWidget {
     required this.answerTranslations,
     required this.onDelete,
     required this.onReply,
+    required this.onDeleteReply,
     required this.onExpand,
   });
 
@@ -411,6 +421,13 @@ class _ResponseTile extends StatelessWidget {
                   icon: LucideIcons.reply,
                   tooltip: context.tr('Reply'),
                 ),
+                if (onDeleteReply != null)
+                  HuxIconActionButton(
+                    onPressed: isLoadingReplies ? null : onDeleteReply,
+                    icon: LucideIcons.messageSquareX,
+                    tooltip: context.tr('Delete reply'),
+                    destructive: true,
+                  ),
                 HuxIconActionButton(
                   onPressed: onDelete,
                   icon: LucideIcons.trash2,
@@ -686,7 +703,10 @@ class _RepliesSection extends StatelessWidget {
     if (replies == null || replies!.isEmpty) return const SizedBox.shrink();
 
     final sortedReplies = List<AdminReply>.from(replies!)
-      ..sort((a, b) => a.createdAt.compareTo(b.createdAt));
+      ..sort((a, b) {
+        final byDate = a.createdAt.compareTo(b.createdAt);
+        return byDate != 0 ? byDate : a.id.compareTo(b.id);
+      });
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
