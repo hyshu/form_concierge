@@ -378,9 +378,41 @@ void main() {
       };
 
       expect(SurveyResponse.fromJson(json).replyCount, 0);
+      expect(SurveyResponse.fromJson(json).latestReplyId, isNull);
+      final response = SurveyResponse.fromJson({
+        ...json,
+        'replyCount': 2,
+        'latestReplyId': 17,
+      });
+      expect(response.latestReplyId, 17);
+      expect(response.toJson()['latestReplyId'], 17);
       expect(SurveyResponse.fromJson({...json, 'replyCount': 3}).replyCount, 3);
     },
   );
+
+  test('deletes the confirmed reply and surfaces a stale target', () async {
+    var attempts = 0;
+    final client = Client(
+      'https://api.example.com',
+      httpClient: MockClient((request) async {
+        expect(request.method, 'DELETE');
+        expect(request.url.path, '/api/admin/responses/5/replies/17');
+        expect(request.headers['authorization'], 'Bearer admin');
+        return attempts++ == 0
+            ? http.Response('{"ok":true}', 200)
+            : http.Response('{"error":"The latest reply has changed"}', 409);
+      }),
+    );
+    addTearDown(client.close);
+    client.auth.token = 'admin';
+    await client.responseAnalytics.deleteLatestReply(5, 17);
+    await expectLater(
+      client.responseAnalytics.deleteLatestReply(5, 17),
+      throwsA(
+        isA<ApiException>().having((e) => e.statusCode, 'statusCode', 409),
+      ),
+    );
+  });
 
   test('text visibility rules reject coerced expected values', () {
     final questions = [

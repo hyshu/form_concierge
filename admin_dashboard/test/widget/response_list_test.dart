@@ -13,6 +13,7 @@ void main() {
     final client = Client('https://api.example.com');
     addTearDown(client.close);
     var expandedResponseId = 0;
+    (int, int)? deletion;
     final translationKey = mainAnswerTranslationKey(
       responseId: 7,
       questionId: 11,
@@ -41,6 +42,7 @@ void main() {
                 submittedAt: DateTime.utc(2026, 7, 14, 9, 30),
                 metadata: const {'locale': 'ko'},
                 replyCount: 2,
+                latestReplyId: 32,
               ),
             ],
             totalCount: 1,
@@ -88,7 +90,9 @@ void main() {
             },
             answerTranslations: translationBindings,
             onPageChange: (_) {},
-            onDelete: (_) {},
+            onDelete: (_) => fail('The response must not be deleted'),
+            onDeleteReply: (responseId, replyId) =>
+                deletion = (responseId, replyId),
             onReply: (_) {},
             onExpandAnswers: (responseId) => expandedResponseId = responseId,
           ),
@@ -97,6 +101,15 @@ void main() {
     );
 
     expect(find.text('返信済み'), findsOneWidget);
+    final deleteReply = find.byTooltip('返信を削除');
+    expect(deleteReply, findsOneWidget);
+    expect(
+      tester.getCenter(deleteReply).dx,
+      lessThan(tester.getCenter(find.byTooltip('回答を削除')).dx),
+    );
+    await tester.tap(deleteReply);
+    await tester.pumpAndSettle();
+    expect(deletion, (7, 32));
 
     await tester.tap(find.text('2026-07-14 09:30'));
     await tester.pumpAndSettle();
@@ -114,5 +127,48 @@ void main() {
       tester.getTopLeft(find.text('First reply')).dy,
       lessThan(tester.getTopLeft(find.text('Second reply')).dy),
     );
+  });
+
+  testWidgets('only managers with a reply available can delete a reply', (
+    tester,
+  ) async {
+    final client = Client('https://api.example.com');
+    addTearDown(client.close);
+    for (final canManage in [true, false]) {
+      await tester.pumpWidget(
+        localizedTestApp(
+          locale: const Locale('en'),
+          home: Scaffold(
+            body: ResponseList(
+              client: client,
+              responses: [
+                SurveyResponse(
+                  id: 1,
+                  surveyId: 1,
+                  submittedAt: DateTime.utc(2026),
+                  replyCount: canManage ? 0 : 1,
+                  latestReplyId: canManage ? null : 10,
+                ),
+              ],
+              totalCount: 1,
+              currentPage: 0,
+              totalPages: 1,
+              isLoading: false,
+              canManageResponses: canManage,
+              onPageChange: (_) {},
+              onDelete: (_) {},
+              onDeleteReply: (_, _) {},
+              onReply: (_) {},
+              onExpandAnswers: (_) {},
+            ),
+          ),
+        ),
+      );
+      expect(find.byTooltip('Delete reply'), findsNothing);
+      expect(
+        find.byTooltip('Delete response'),
+        canManage ? findsOneWidget : findsNothing,
+      );
+    }
   });
 }

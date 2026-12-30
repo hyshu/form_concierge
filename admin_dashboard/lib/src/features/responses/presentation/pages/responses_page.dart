@@ -179,6 +179,12 @@ class ResponsesPage extends RearchConsumer {
                       responseManager.loadResponses(surveyId, page: page),
                   onDelete: (response) =>
                       _confirmDelete(context, response, responseManager),
+                  onDeleteReply: (responseId, replyId) => _confirmDeleteReply(
+                    context,
+                    responseId,
+                    replyId,
+                    responseManager,
+                  ),
                   onReply: (response) =>
                       _showReplyDialog(context, response, responseManager),
                   onExpandAnswers: (responseId) =>
@@ -229,6 +235,37 @@ class ResponsesPage extends RearchConsumer {
     if (confirmed) {
       await manager.deleteResponse(surveyId, response.id!);
     }
+  }
+
+  Future<void> _confirmDeleteReply(
+    BuildContext context,
+    int responseId,
+    int replyId,
+    ResponseListManager manager,
+  ) async {
+    final confirmed = await ConfirmDeleteDialog.show(
+      context,
+      title: context.tr('Delete reply'),
+      content: context.tr('Delete latest reply confirmation'),
+    );
+    if (!confirmed || !context.mounted) return;
+
+    final result = await manager.deleteLatestReply(
+      surveyId,
+      responseId,
+      replyId,
+    );
+    if (!context.mounted) return;
+    context.showHuxSnackbar(
+      message: switch (result) {
+        ReplyDeletionResult.deleted => context.tr('Reply deleted'),
+        ReplyDeletionResult.changed => context.tr('Latest reply changed'),
+        ReplyDeletionResult.failed => context.tr('Failed to delete reply'),
+      },
+      variant: result == ReplyDeletionResult.deleted
+          ? HuxSnackbarVariant.success
+          : HuxSnackbarVariant.error,
+    );
   }
 
   Future<void> _showReplyDialog(

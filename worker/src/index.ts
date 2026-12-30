@@ -56,6 +56,7 @@ import { listAdminVisibilityRules, listPublicVisibilityRules, replaceAdminVisibi
 import {
   aggregatedResults,
   createReply,
+  deleteLatestReply,
   deleteResponse,
   exportResponses,
   getReplies,
@@ -465,6 +466,10 @@ async function routeAdmin(
       if (method !== 'GET') requireScope(admin, 'response:write');
       if (method === 'GET' && parts[4] === 'answers') return responseAnswers(env, responseId, url);
       if (method === 'DELETE' && parts.length === 4) return deleteResponse(env, responseId);
+      if (method === 'DELETE' && parts[4] === 'replies' && parts.length === 6) {
+        const replyId = requiredIntegerParam(parts[5], 'replyId', { min: 1 });
+        return deleteLatestReply(env, responseId, replyId);
+      }
       if (method === 'GET' && parts[4] === 'replies') return getReplies(env, responseId);
       if (method === 'POST' && parts[4] === 'replies') {
         return createReply(request, env, admin, responseId);

@@ -40,15 +40,18 @@ export async function listResponses(env: Env, surveyId: number, url: URL): Promi
        r.screen_width, r.screen_height, r.device_pixel_ratio, r.device_info,
        r.metadata, r.follow_up,
        (SELECT COUNT(*) FROM admin_replies ar
-        WHERE ar.survey_response_id = r.id) AS reply_count
+        WHERE ar.survey_response_id = r.id) AS reply_count,
+       (SELECT ar.id FROM admin_replies ar
+        WHERE ar.survey_response_id = r.id
+        ORDER BY ar.created_at DESC, ar.id DESC LIMIT 1) AS latest_reply_id
      FROM survey_responses r
      WHERE r.survey_id = ?
      ORDER BY r.submitted_at DESC
      LIMIT ? OFFSET ?`,
   )
     .bind(surveyId, limit, offset)
-    .all<ResponseRow>();
-  return json(rows.results.map(responseToJson));
+    .all<ResponseRow & { latest_reply_id: number | null }>();
+  return json(rows.results.map((row) => ({ ...responseToJson(row), latestReplyId: row.latest_reply_id })));
 }
 
 /**
@@ -320,10 +323,30 @@ export async function createReply(
 }
 
 /**
+ * Check the confirmed ID and delete in one statement. A retry or a newer
+ * reply must never cause a different message to be deleted.
+ */
+export async function deleteLatestReply(env: Env, responseId: number, replyId: number): Promise<Response> {
+  const deleted = await env.DB.prepare(
+    `DELETE FROM admin_replies
+     WHERE id = ? AND id = (
+       SELECT id FROM admin_replies WHERE survey_response_id = ?
+       ORDER BY created_at DESC, id DESC LIMIT 1
+     ) RETURNING id`,
+  )
+    .bind(replyId, responseId)
+    .first<{ id: number }>();
+  if (!deleted) throw new HttpError(409, 'The latest reply has changed');
+  return json({ ok: true });
+}
+
+/**
  * Returns administrator replies attached to the supplied response.
  */
 export async function getReplies(env: Env, responseId: number): Promise<Response> {
-  const rows = await env.DB.prepare(`SELECT * FROM admin_replies WHERE survey_response_id = ? ORDER BY created_at DESC`)
+  const rows = await env.DB.prepare(
+    `SELECT * FROM admin_replies WHERE survey_response_id = ? ORDER BY created_at DESC, id DESC`,
+  )
     .bind(responseId)
     .all<ReplyRow>();
   return json(rows.results.map(replyToJson));
