@@ -117,6 +117,7 @@ export function surveyRow(overrides: Partial<SurveyRow> = {}): SurveyRow {
     description_translations: '{"en":""}',
     status: 'draft',
     web_enabled: 1,
+    app_listed: 0,
     follow_up_enabled: 0,
     follow_up_prompt: null,
     captcha_enabled: 1,

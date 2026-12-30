@@ -28,6 +28,21 @@ low-level REST client and survey UI plus a complete inquiry flow with encrypted
 local history and admin replies. See [`android/README.md`](android/README.md)
 for local composite-build installation and integration examples.
 
+## Survey publication
+
+The dashboard has two independent switches for each survey. The Worker only lists published surveys within their response window.
+
+| Web public | List in app | Available through |
+| ---------- | ----------- | ----------------- |
+| On         | Off         | Web page and default API, suitable for contact forms |
+| Off        | On          | App API only |
+| On         | On          | Both |
+| Off        | Off         | Neither |
+
+For an existing installation, apply D1 migration `0006_app_listing.sql` before updating the Worker and admin dashboard. **List in app** defaults to off for existing and new forms. To change just this switch, send `{"appListed": true}` to `PUT /api/admin/surveys/:id/publication` with survey write access. The same endpoint accepts `webEnabled`. Omitted fields keep their current values.
+
+The [Dart app client](client/README.md#app-surveys) uses the public `/api/app/` routes. Anyone with access to the API can read listed forms. Submissions still require the anonymous session and any configured CAPTCHA.
+
 ## Package Release
 
 Use `tool/publish.sh` to publish the client and widget together. It waits ten

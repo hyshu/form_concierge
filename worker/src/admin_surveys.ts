@@ -82,9 +82,10 @@ async function insertSurvey(
   const content = parseSurveyContent(body, resolvedProject);
   const explicitSlug = body.slug != null && body.slug !== '';
   let slug = await resolveSurveySlug(db, body.slug, resolvedProject, content);
-  const baseAutoSlug = explicitSlug ? null : (slugFromSurveyTitle(content, resolvedProject.default_locale) ?? 'survey');
+  const baseAutoSlug = explicitSlug ? null : slugFromSurveyTitle(content, resolvedProject.default_locale) ?? 'survey';
   const now = nowIso();
-  const webEnabled = Object.hasOwn(body, 'webEnabled') ? boolToInt(requiredBoolean(body.webEnabled, 'webEnabled')) : 1;
+  const webEnabled = publicationFlag(body, 'webEnabled') ?? 1;
+  const appListed = publicationFlag(body, 'appListed') ?? 0;
   const followUpEnabled = Object.hasOwn(body, 'followUpEnabled')
     ? boolToInt(requiredBoolean(body.followUpEnabled, 'followUpEnabled'))
     : 0;
@@ -104,9 +105,9 @@ async function insertSurvey(
       const row = await db
         .prepare(
           `INSERT INTO surveys
-           (project_id, slug, title_translations, description_translations, status, web_enabled, follow_up_enabled,
+           (project_id, slug, title_translations, description_translations, status, web_enabled, app_listed, follow_up_enabled,
             follow_up_prompt, captcha_enabled, created_by_admin_id, created_at, updated_at, starts_at, ends_at)
-         VALUES (?, ?, ?, ?, 'draft', ?, ?, ?, ?, ?, ?, ?, ?, ?)
+         VALUES (?, ?, ?, ?, 'draft', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
          RETURNING *`,
         )
         .bind(
@@ -115,6 +116,7 @@ async function insertSurvey(
           titleJson,
           descriptionJson,
           webEnabled,
+          appListed,
           followUpEnabled,
           followUpPrompt,
           captchaEnabled,
@@ -190,7 +192,8 @@ export async function updateSurvey(request: Request, env: Env, surveyId: number)
   const row = await env.DB.prepare(
     `UPDATE surveys
      SET slug = ?, title_translations = ?, description_translations = ?,
-         web_enabled = ?, follow_up_enabled = ?, follow_up_prompt = ?, captcha_enabled = ?,
+         web_enabled = COALESCE(?, web_enabled), app_listed = COALESCE(?, app_listed),
+         follow_up_enabled = ?, follow_up_prompt = ?, captcha_enabled = ?,
          starts_at = ?, ends_at = ?, updated_at = ?
      WHERE id = ?
      RETURNING *`,
@@ -199,9 +202,8 @@ export async function updateSurvey(request: Request, env: Env, surveyId: number)
       slug,
       JSON.stringify(content.titleTranslations),
       JSON.stringify(content.descriptionTranslations),
-      Object.hasOwn(body, 'webEnabled')
-        ? boolToInt(requiredBoolean(body.webEnabled, 'webEnabled'))
-        : existing.web_enabled,
+      publicationFlag(body, 'webEnabled'),
+      publicationFlag(body, 'appListed'),
       Object.hasOwn(body, 'followUpEnabled')
         ? boolToInt(requiredBoolean(body.followUpEnabled, 'followUpEnabled'))
         : existing.follow_up_enabled,
@@ -216,6 +218,26 @@ export async function updateSurvey(request: Request, env: Env, surveyId: number)
     )
     .first<SurveyRow>();
   return json(surveyToJson(requiredRow(row, 'Survey')));
+}
+
+function publicationFlag(body: Record<string, unknown>, key: 'webEnabled' | 'appListed') {
+  return Object.hasOwn(body, key) ? boolToInt(requiredBoolean(body[key], key)) : null;
+}
+
+/** Changes one or both switches without posting a stale copy of the survey. */
+export async function updateSurveyPublication(request: Request, env: Env, surveyId: number): Promise<Response> {
+  const body = await readJson(request);
+  const web = publicationFlag(body, 'webEnabled');
+  const app = publicationFlag(body, 'appListed');
+  if (web === null && app === null) throw new HttpError(400, 'Expected webEnabled or appListed');
+  const row = await env.DB.prepare(
+    `UPDATE surveys SET web_enabled = COALESCE(?, web_enabled), app_listed = COALESCE(?, app_listed),
+      updated_at = ? WHERE id = ? RETURNING *`,
+  )
+    .bind(web, app, nowIso(), surveyId)
+    .first<SurveyRow>();
+  if (!row) throw new HttpError(404, 'Survey not found');
+  return json(surveyToJson(row));
 }
 
 const FOLLOW_UP_PROMPT_MAX_LENGTH = 4000;

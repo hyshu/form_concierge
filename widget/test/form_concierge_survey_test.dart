@@ -7,6 +7,49 @@ import 'package:http/testing.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
+  testWidgets('app client can answer a listed survey with its web page off', (
+    tester,
+  ) async {
+    final client = Client(
+      'https://api.example.com',
+      surveyChannel: SurveyChannel.app,
+      httpClient: MockClient((request) async {
+        return switch ((request.method, request.url.path)) {
+          ('GET', '/api/app/projects/customer-feedback') => _json(
+            _projectJson(
+              surveys: [
+                {..._surveyJson(), 'appListed': true, 'webEnabled': false},
+              ],
+            ),
+          ),
+          ('GET', '/api/app/surveys/id/1/questions') => _json([]),
+          ('GET', '/api/app/surveys/id/1/visibility-rules') => _json([]),
+          ('POST', '/api/anonymous/accounts') => _json(_anonymousSessionJson()),
+          ('POST', '/api/app/surveys/id/1/responses') => _json(_responseJson()),
+          _ => throw StateError('Unexpected request ${request.url}'),
+        };
+      }),
+    );
+    addTearDown(client.close);
+    int? answered;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: FormConciergeSurvey(
+          client: client,
+          projectSlug: 'customer-feedback',
+          surveyId: 1,
+          onResponseSubmitted: (response, _) => answered = response.surveyId,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(answered, isNull);
+    await tester.tap(find.text('Submit'));
+    await tester.pumpAndSettle();
+    expect(answered, 1);
+    expect(find.text('Thank you!'), findsOneWidget);
+  });
+
   testWidgets('loads survey, creates anonymous session, and submits response', (
     tester,
   ) async {

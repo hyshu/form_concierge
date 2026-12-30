@@ -46,6 +46,7 @@ export function surveyToJson(row: SurveyRow) {
     descriptionTranslations: parseLocalizedText(row.description_translations),
     status: row.status,
     webEnabled: row.web_enabled === 1,
+    appListed: row.app_listed === 1,
     followUpEnabled: row.follow_up_enabled === 1,
     followUpPrompt: row.follow_up_prompt,
     captchaEnabled: row.captcha_enabled === 1,

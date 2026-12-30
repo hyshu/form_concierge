@@ -216,6 +216,8 @@ export type SurveyRow = {
    * One when the survey is available on the public web and zero otherwise.
    */
   web_enabled: number;
+  /** One when the survey is listed in the app API, independent of web publishing. */
+  app_listed: number;
   /**
    * One when adaptive follow-up is enabled and zero otherwise.
    */

@@ -1,19 +1,10 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import { DatabaseSync, type SQLInputValue } from 'node:sqlite';
-import { URL } from 'node:url';
 import test from 'node:test';
 
-import {
-  adminPostRequest,
-  d1Database,
-  d1Result,
-  emptyD1Raw,
-  stubRateLimiter,
-  stubSecretsStoreEnv,
-} from '../test/helpers';
+import { adminPostRequest } from '../test/helpers';
+import { surveyDatabase } from '../test/survey_database';
 import { createSurveyWithQuestions } from './admin_surveys';
-import type { AdminContext, Env, QuestionRow, VisibilityRuleRow } from './types';
+import type { AdminContext, QuestionRow, VisibilityRuleRow } from './types';
 import { visibleQuestionIds } from './visibility_rules';
 
 test('survey creation stores conditions and resolves draft choice positions to real IDs', async () => {
@@ -98,8 +89,11 @@ for (const rule of [
 }
 
 test('rule persistence failure removes the survey and its inserted questions and choices', async () => {
-  const { db, env } = databaseEnv(true);
+  const { db, env } = databaseEnv();
   try {
+    db.exec(
+      "CREATE TRIGGER fail_rule BEFORE INSERT ON question_visibility_rules BEGIN SELECT RAISE(ABORT, 'Simulated rule persistence failure'); END",
+    );
     await assert.rejects(
       () =>
         createSurveyWithQuestions(
@@ -165,54 +159,9 @@ function payload(visibilityRules: unknown[]) {
   };
 }
 
-function databaseEnv(failRules = false) {
-  const db = new DatabaseSync(':memory:');
-  db.exec(readFileSync(new URL('../migrations/0001_initial.sql', import.meta.url), 'utf8'));
+function databaseEnv() {
+  const { db, env } = surveyDatabase();
   db.exec(`INSERT INTO admins (id, email, password_hash) VALUES ('admin-1', 'admin@example.com', 'unused');
     INSERT INTO projects (id, slug, supported_locales, name) VALUES (1, 'test', '["en"]', 'Test');`);
-  const database = d1Database((sql) => {
-    const statement = db.prepare(sql);
-    let values: SQLInputValue[] = [];
-    return {
-      bind(...bound: unknown[]) {
-        values = bound as SQLInputValue[];
-        return this;
-      },
-      async first<T>() {
-        return (statement.get(...values) ?? null) as T | null;
-      },
-      async all<T>() {
-        if (failRules && sql.startsWith('INSERT INTO question_visibility_rules'))
-          throw new Error('Simulated rule persistence failure');
-        return d1Result(statement.all(...values) as T[]);
-      },
-      async run<T>() {
-        statement.run(...values);
-        return d1Result<T>([]);
-      },
-      raw: emptyD1Raw,
-    } satisfies D1PreparedStatement;
-  });
-  database.batch = async <T>(statements: D1PreparedStatement[]) => {
-    db.exec('BEGIN');
-    try {
-      const results: D1Result<T>[] = [];
-      for (const statement of statements) results.push(await statement.all<T>());
-      db.exec('COMMIT');
-      return results;
-    } catch (error) {
-      db.exec('ROLLBACK');
-      throw error;
-    }
-  };
-  const env: Env = {
-    DB: database,
-    MEDIA_BUCKET: {} as R2Bucket,
-    PUBLIC_BASE_URL: 'https://api.example.com',
-    PUBLIC_FORM_ASSET_BASE_URL: 'https://forms.example.com',
-    LOGIN_RATE_LIMITER: stubRateLimiter(),
-    ANON_CREATE_RATE_LIMITER: stubRateLimiter(),
-    ...stubSecretsStoreEnv(),
-  };
   return { db, env };
 }

@@ -148,6 +148,7 @@ const _errorPrefixes = [
   'Failed to close survey: ',
   'Failed to reopen survey: ',
   'Failed to update web publication: ',
+  'Failed to update app listing: ',
   'Failed to load survey: ',
   'Failed to load questions: ',
   'Failed to create question: ',

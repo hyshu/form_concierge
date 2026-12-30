@@ -162,6 +162,10 @@ class DashboardProjectCard extends StatelessWidget {
                     onReopen: canWrite && survey.status == SurveyStatus.closed
                         ? () => manager.reopenSurvey(survey.id!)
                         : null,
+                    onAppListedChanged: canWrite
+                        ? (enabled) =>
+                              manager.updateSurveyAppListed(survey, enabled)
+                        : null,
                     onWebEnabledChanged: canWrite
                         ? (enabled) =>
                               manager.updateSurveyWebEnabled(survey, enabled)
@@ -189,6 +193,7 @@ class _DashboardSurveyRow extends StatelessWidget {
     this.onClose,
     this.onReopen,
     this.onWebEnabledChanged,
+    this.onAppListedChanged,
     this.onDelete,
   });
 
@@ -202,6 +207,7 @@ class _DashboardSurveyRow extends StatelessWidget {
   final VoidCallback? onClose;
   final VoidCallback? onReopen;
   final ValueChanged<bool>? onWebEnabledChanged;
+  final ValueChanged<bool>? onAppListedChanged;
   final VoidCallback? onDelete;
 
   @override
@@ -282,28 +288,38 @@ class _DashboardSurveyRow extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 12),
-          Row(
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 16,
+            runSpacing: 8,
             children: [
-              HuxSwitch(
-                value: survey.webEnabled,
-                onChanged: onWebEnabledChanged,
+              Wrap(
+                spacing: 20,
+                runSpacing: 8,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  _publicationSwitch(
+                    context,
+                    label: context.tr('Web public'),
+                    value: survey.webEnabled,
+                    onChanged: onWebEnabledChanged,
+                    link: publicUrl == null
+                        ? null
+                        : HuxIconActionButton(
+                            icon: LucideIcons.externalLink,
+                            onPressed: () => openUrl(publicUrl),
+                            tooltip: context.tr('Open public form'),
+                          ),
+                  ),
+                  _publicationSwitch(
+                    context,
+                    label: context.tr('List in app'),
+                    value: survey.appListed,
+                    onChanged: onAppListedChanged,
+                  ),
+                ],
               ),
-              const SizedBox(width: 8),
-              Text(
-                context.tr('Web public'),
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: HuxTokens.textSecondary(context),
-                ),
-              ),
-              if (publicUrl != null) ...[
-                const SizedBox(width: 4),
-                HuxIconActionButton(
-                  icon: LucideIcons.externalLink,
-                  onPressed: () => openUrl(publicUrl),
-                  tooltip: context.tr('Open public form'),
-                ),
-              ],
-              const Spacer(),
               HuxButton(
                 onPressed: onViewResponses,
                 variant: HuxButtonVariant.secondary,
@@ -317,4 +333,30 @@ class _DashboardSurveyRow extends StatelessWidget {
       ),
     );
   }
+
+  Widget _publicationSwitch(
+    BuildContext context, {
+    required String label,
+    required bool value,
+    required ValueChanged<bool>? onChanged,
+    Widget? link,
+  }) => Row(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      Semantics(
+        label: label,
+        child: HuxSwitch(value: value, onChanged: onChanged),
+      ),
+      const SizedBox(width: 8),
+      Flexible(
+        child: Text(
+          label,
+          style: Theme.of(context).textTheme.bodySmall?.copyWith(
+            color: HuxTokens.textSecondary(context),
+          ),
+        ),
+      ),
+      if (link != null) ...[const SizedBox(width: 4), link],
+    ],
+  );
 }

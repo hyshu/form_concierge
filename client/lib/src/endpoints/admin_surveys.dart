@@ -134,6 +134,27 @@ class SurveyAdminEndpoint {
     return Survey.fromJson(json);
   }
 
+  /// Updates only the specified publication switches. Does not publish a draft.
+  Future<Survey> updatePublication(
+    int surveyId, {
+    bool? webEnabled,
+    bool? appListed,
+  }) async {
+    if (webEnabled == null && appListed == null) {
+      throw ArgumentError('Supply webEnabled or appListed.');
+    }
+    final json = await _client.request(
+      'PUT',
+      '/api/admin/surveys/$surveyId/publication',
+      body: {
+        if (webEnabled != null) 'webEnabled': webEnabled,
+        if (appListed != null) 'appListed': appListed,
+      },
+      authenticated: true,
+    );
+    return Survey.fromJson(json);
+  }
+
   /// Deletes the survey and returns true after the request succeeds.
   Future<bool> delete(int surveyId) async {
     await _client.request(

@@ -342,6 +342,9 @@ class Survey {
   /// Whether the survey is available through its public web page.
   final bool webEnabled;
 
+  /// Whether the survey is listed and accepts submissions through the app API.
+  final bool appListed;
+
   /// Whether submissions may receive an adaptive follow-up interview.
   final bool followUpEnabled;
 
@@ -382,6 +385,7 @@ class Survey {
     required this.descriptionTranslations,
     this.status = SurveyStatus.draft,
     this.webEnabled = true,
+    this.appListed = false,
     this.followUpEnabled = false,
     this.followUpPrompt,
     bool captchaConfigurationEnabled = true,
@@ -409,6 +413,7 @@ class Survey {
     ),
     status: _enum(SurveyStatus.values, json['status']),
     webEnabled: _bool(json['webEnabled']),
+    appListed: _bool(json['appListed'] ?? false),
     followUpEnabled: _bool(json['followUpEnabled'] ?? false),
     followUpPrompt: _optionalString(json['followUpPrompt']),
     captchaConfigurationEnabled: _bool(json['captchaEnabled'] ?? true),
@@ -433,6 +438,7 @@ class Survey {
       'descriptionTranslations': descriptionTranslations.toJson(),
       'status': _enumName(status),
       'webEnabled': webEnabled,
+      'appListed': appListed,
       'followUpEnabled': followUpEnabled,
       'captchaEnabled': captchaConfigurationEnabled,
       'captchaRequired': captchaRequired,
@@ -456,6 +462,7 @@ class Survey {
     LocalizedText? descriptionTranslations,
     SurveyStatus? status,
     bool? webEnabled,
+    bool? appListed,
     bool? followUpEnabled,
     String? followUpPrompt,
     bool clearFollowUpPrompt = false,
@@ -477,6 +484,7 @@ class Survey {
         descriptionTranslations ?? this.descriptionTranslations,
     status: status ?? this.status,
     webEnabled: webEnabled ?? this.webEnabled,
+    appListed: appListed ?? this.appListed,
     followUpEnabled: followUpEnabled ?? this.followUpEnabled,
     followUpPrompt: clearFollowUpPrompt
         ? null

@@ -43,6 +43,7 @@
   "Create your first survey to get started": "첫 설문을 만들어 시작하세요",
   "Create Survey": "설문 만들기",
   "Web public": "Web 공개",
+  "List in app": "앱에 표시",
   "Open public form": "공개 양식 열기",
   "New Project": "새 프로젝트",
   "Project Settings": "프로젝트 설정",
@@ -378,6 +379,7 @@
   "Port and Security must match: 465/2465 → TLS, 587/2587 → STARTTLS. Resend: host smtp.resend.com, username resend, password = API key.": "포트와 보안 설정이 일치해야 합니다: 465/2465 → TLS, 587/2587 → STARTTLS. Resend: 호스트 smtp.resend.com, 사용자 이름 resend, 비밀번호 = API 키.",
   "Insufficient permissions": "권한이 부족합니다.",
   "Failed to update web publication: ": "웹 발행물 업데이트 실패: {error}",
+  "Failed to update app listing: ": "앱 표시 설정을 업데이트하지 못했습니다: {error}",
   "Failed to load answers: ": "답변을 로드하지 못했습니다: {error}",
   "Failed to load settings: ": "설정을 로드하지 못했습니다: {error}"
 }

@@ -1,16 +1,28 @@
 part of form_concierge_client;
 
+/// Which public listing to use when fetching and submitting surveys.
+enum SurveyChannel {
+  /// Surveys with web publishing enabled. The default for existing clients.
+  web,
+
+  /// Surveys explicitly listed for apps, independent of web publishing.
+  app,
+}
+
 /// Public survey lookup, submission, follow-up, and media operations.
 class SurveyEndpoint {
   final Client _client;
 
   /// Creates SurveyEndpoint using the supplied API client.
-  SurveyEndpoint(this._client);
+  SurveyEndpoint(this._client, {SurveyChannel channel = SurveyChannel.web})
+    : _prefix = channel == SurveyChannel.app ? '/api/app' : '/api';
+
+  final String _prefix;
 
   /// Returns the public project with this slug, or null if it is not found.
   Future<PublicProject?> getProjectBySlug(String slug) async {
     try {
-      final json = await _client.request('GET', '/api/projects/$slug');
+      final json = await _client.request('GET', '$_prefix/projects/$slug');
       if (json == null) return null;
       return PublicProject.fromJson(json);
     } on ApiException catch (e) {
@@ -24,7 +36,7 @@ class SurveyEndpoint {
     try {
       final json = await _client.request(
         'GET',
-        '/api/projects/domain',
+        '$_prefix/projects/domain',
         query: {'host': domain},
       );
       if (json == null) return null;
@@ -39,7 +51,7 @@ class SurveyEndpoint {
   Future<List<Question>> getQuestionsForSurvey(int surveyId) async {
     final json = await _client.request(
       'GET',
-      '/api/surveys/id/$surveyId/questions',
+      '$_prefix/surveys/id/$surveyId/questions',
     );
     return _objectList(json, Question.fromJson);
   }
@@ -50,7 +62,7 @@ class SurveyEndpoint {
   ) async {
     final json = await _client.request(
       'GET',
-      '/api/surveys/id/$surveyId/visibility-rules',
+      '$_prefix/surveys/id/$surveyId/visibility-rules',
     );
     return _objectList(json, QuestionVisibilityRule.fromJson);
   }
@@ -59,7 +71,7 @@ class SurveyEndpoint {
   Future<List<Choice>> getChoicesForQuestion(int questionId) async {
     final json = await _client.request(
       'GET',
-      '/api/questions/$questionId/choices',
+      '$_prefix/questions/$questionId/choices',
     );
     return _objectList(json, Choice.fromJson);
   }
@@ -82,7 +94,7 @@ class SurveyEndpoint {
   }) async {
     final json = await _client.request(
       'POST',
-      '/api/surveys/id/$surveyId/responses',
+      '$_prefix/surveys/id/$surveyId/responses',
       body: {
         'anonymousId': anonymousId,
         'answers': answers.map((answer) => answer.toJson()).toList(),
