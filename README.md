@@ -7,10 +7,10 @@ Survey forms backed by Cloudflare Workers and D1. Respondents use generated anon
 | Directory          | Package / role                  | Description                                                      |
 | ------------------ | ------------------------------- | ---------------------------------------------------------------- |
 | `worker/`          | (deployed API)                  | Cloudflare Workers API and D1 migrations                         |
-| `client/`          | `form_concierge_client` `0.4.0` | Published Dart REST client shared by Flutter apps and Jaspr      |
-| `widget/`          | `form_concierge` `0.4.0`        | Published Flutter package for embedding surveys                  |
-| `cli/`             | `form_concierge_cli` `0.4.0`    | Published setup / doctor CLI (`form_concierge setup cloudflare`) |
-| `admin_dashboard/` | app `0.4.0`                     | Flutter admin dashboard                                          |
+| `client/`          | `form_concierge_client` `0.4.1` | Published Dart REST client shared by Flutter apps and Jaspr      |
+| `widget/`          | `form_concierge` `0.4.1`        | Published Flutter package for embedding surveys                  |
+| `cli/`             | `form_concierge_cli` `0.4.1`    | Published setup / doctor CLI (`form_concierge setup cloudflare`) |
+| `admin_dashboard/` | app `0.4.1`                     | Flutter admin dashboard                                          |
 | `apple/`           | SPM                             | Swift Package for embedding surveys in SwiftUI and UIKit apps    |
 | `android/`         | Gradle / Compose                | Android library for surveys, inquiry history, and admin replies  |
 | `web/`             | app                             | Jaspr web survey form                                            |
@@ -45,17 +45,23 @@ The [Dart app client](client/README.md#app-surveys) uses the public `/api/app/` 
 
 ## Package Release
 
-Use `tool/publish.sh` to publish the client and widget together. It waits ten
-minutes after publishing the client so the hosted widget dependency can resolve.
-After the matching tag workflow has uploaded the template archive and checksum,
-publish the CLI:
+For releases that include both the client and widget, use
+`tool/publish.sh client widget`. The script waits ten minutes between packages
+so the hosted client dependency can resolve.
+
+The Flutter widget `form_concierge` 0.4.1 was published separately. Its
+`^0.4.0` client constraint accepts `form_concierge_client` 0.4.1. Apps with
+an older client locked can run `flutter pub upgrade form_concierge_client`
+to use `SurveyChannel.app`.
+
+Use the following sequence to complete the 0.4.1 release.
 
 ```bash
-tool/publish.sh --plan client widget
-tool/publish.sh client widget
+tool/publish.sh --plan client
+tool/publish.sh client
 
-git tag v0.4.0
-git push origin v0.4.0
+git tag v0.4.1
+git push origin v0.4.1
 
 # Wait for the release-template workflow and verify both release assets.
 tool/publish.sh --plan cli
@@ -63,7 +69,7 @@ tool/publish.sh cli
 ```
 
 Review each package's dry run and file list before publishing. Each publish
-requires confirmation; published versions cannot be deleted.
+requires confirmation. Published versions cannot be deleted.
 
 ## Local Development
 

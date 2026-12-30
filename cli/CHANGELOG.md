@@ -1,3 +1,11 @@
+## 0.4.1
+
+- Upgrade the Worker and admin dashboard with independent app survey listings
+  and deletion of the latest reply to a response. Migration `0006_app_listing.sql`
+  keeps existing surveys off the app list until enabled.
+- Preserve survey slugs and app listing settings when seeding a project from
+  a local database.
+
 ## 0.4.0
 
 - Allow administrator email notifications and the recipient address to be

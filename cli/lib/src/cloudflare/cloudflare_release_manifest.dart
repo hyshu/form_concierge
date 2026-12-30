@@ -77,4 +77,11 @@ const cloudflareReleaseChanges = [
     CloudflareDeploymentComponent.adminPages,
     CloudflareDeploymentComponent.webPages,
   }),
+  // Migration 0006 adds app listings. Both the Worker and the dashboard
+  // support separate publication settings and deletion of the latest reply.
+  CloudflareReleaseChange('0.4.1', {
+    CloudflareDeploymentComponent.d1Migrations,
+    CloudflareDeploymentComponent.worker,
+    CloudflareDeploymentComponent.adminPages,
+  }),
 ];

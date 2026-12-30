@@ -30,6 +30,22 @@ void main() {
     });
   });
 
+  test(
+    '0.4.1 applies the app listing migration and updates the Worker and dashboard',
+    () {
+      final plan = CloudflareDeploymentPlan.resolve(
+        installedVersion: '0.4.0',
+        targetVersion: '0.4.1',
+      );
+
+      expect(plan.components, {
+        CloudflareDeploymentComponent.d1Migrations,
+        CloudflareDeploymentComponent.worker,
+        CloudflareDeploymentComponent.adminPages,
+      });
+    },
+  );
+
   test('initial setup deploys every component', () {
     final plan = CloudflareDeploymentPlan.resolve(
       installedVersion: null,
