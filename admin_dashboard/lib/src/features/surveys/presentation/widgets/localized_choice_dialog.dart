@@ -17,41 +17,103 @@ Future<void> showLocalizedChoiceDialog(
   LocalizedText? initialText,
   bool aiTranslateEnabled = false,
   SurveyLocalizedTranslate? onTranslate,
-}) {
-  final formKey = GlobalKey<FormState>();
-  final controllers = createLocalizedTextControllers(initialText);
+}) => showDialog<void>(
+  context: context,
+  builder: (context) => _LocalizedChoiceDialog(
+    title: title,
+    primaryLocale: primaryLocale,
+    locales: locales,
+    onSubmit: onSubmit,
+    initialText: initialText,
+    aiTranslateEnabled: aiTranslateEnabled,
+    onTranslate: onTranslate,
+  ),
+);
 
-  return showDialog<void>(
-    context: context,
-    builder: (context) => HuxDialog(
-      title: title,
-      size: HuxDialogSize.medium,
+class _LocalizedChoiceDialog extends StatefulWidget {
+  const _LocalizedChoiceDialog({
+    required this.title,
+    required this.primaryLocale,
+    required this.locales,
+    required this.onSubmit,
+    required this.initialText,
+    required this.aiTranslateEnabled,
+    required this.onTranslate,
+  });
+
+  final String title;
+  final String primaryLocale;
+  final Iterable<String> locales;
+  final ValueChanged<LocalizedText> onSubmit;
+  final LocalizedText? initialText;
+  final bool aiTranslateEnabled;
+  final SurveyLocalizedTranslate? onTranslate;
+
+  @override
+  State<_LocalizedChoiceDialog> createState() => _LocalizedChoiceDialogState();
+}
+
+class _LocalizedChoiceDialogState extends State<_LocalizedChoiceDialog> {
+  final _formKey = GlobalKey<FormState>();
+  late final _controllers = createLocalizedTextControllers(widget.initialText);
+
+  @override
+  void dispose() {
+    disposeLocalizedTextControllers(_controllers);
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final onTranslate = widget.onTranslate;
+    final editing = widget.initialText != null;
+    return AlertDialog(
+      scrollable: true,
+      constraints: const BoxConstraints(maxWidth: 500),
+      backgroundColor: HuxTokens.surfaceElevated(context),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+        side: BorderSide(color: HuxTokens.borderPrimary(context)),
+      ),
+      title: Row(
+        children: [
+          Expanded(
+            child: Text(
+              widget.title,
+              style: TextStyle(
+                fontSize: 20,
+                fontWeight: FontWeight.w600,
+                color: HuxTokens.textPrimary(context),
+              ),
+            ),
+          ),
+          CloseButton(onPressed: () => Navigator.pop(context)),
+        ],
+      ),
       content: SizedBox(
         width: 420,
         child: Form(
-          key: formKey,
-          child: SingleChildScrollView(
-            child: LocalizedTextFieldGroup(
-              controllers: controllers,
-              primaryLocale: primaryLocale,
-              locales: locales,
-              labelText: context.tr('Choice text'),
-              requiredMessage: context.tr('Choice text is required'),
-              autofocus: initialText == null,
-              aiTranslateEnabled: aiTranslateEnabled,
-              onTranslate: onTranslate == null
-                  ? null
-                  : ({
-                      required sourceLocale,
-                      required sourceText,
-                      required targetLocales,
-                    }) => onTranslate(
-                      sourceLocale: sourceLocale,
-                      sourceText: sourceText,
-                      targetLocales: targetLocales,
-                      fieldKind: 'choice',
-                    ),
-            ),
+          key: _formKey,
+          child: LocalizedTextFieldGroup(
+            controllers: _controllers,
+            primaryLocale: widget.primaryLocale,
+            locales: widget.locales,
+            labelText: context.tr('Choice text'),
+            requiredMessage: context.tr('Choice text is required'),
+            autofocus: !editing,
+            aiTranslateEnabled: widget.aiTranslateEnabled,
+            onTranslate: onTranslate == null
+                ? null
+                : ({
+                    required sourceLocale,
+                    required sourceText,
+                    required targetLocales,
+                  }) => onTranslate(
+                    sourceLocale: sourceLocale,
+                    sourceText: sourceText,
+                    targetLocales: targetLocales,
+                    fieldKind: 'choice',
+                  ),
           ),
         ),
       ),
@@ -63,20 +125,20 @@ Future<void> showLocalizedChoiceDialog(
         ),
         HuxButton(
           onPressed: () {
-            if (formKey.currentState?.validate() ?? false) {
-              onSubmit(
+            if (_formKey.currentState?.validate() ?? false) {
+              widget.onSubmit(
                 localizedTextFromControllers(
-                  controllers,
-                  locales: locales,
+                  _controllers,
+                  locales: widget.locales,
                 ),
               );
               Navigator.pop(context);
             }
           },
-          icon: initialText == null ? LucideIcons.plus : LucideIcons.save,
-          child: Text(context.tr(initialText == null ? 'Add' : 'Save')),
+          icon: editing ? LucideIcons.save : LucideIcons.plus,
+          child: Text(context.tr(editing ? 'Save' : 'Add')),
         ),
       ],
-    ),
-  ).whenComplete(() => disposeLocalizedTextControllers(controllers));
+    );
+  }
 }
