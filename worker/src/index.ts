@@ -16,6 +16,7 @@ import {
   listSurveys,
   updateSurvey,
   updateSurveyStatus,
+  updateSurveyPublication,
 } from './admin_surveys';
 import { createProject, deleteProject, getAdminProject, listProjects, updateProject } from './admin_projects';
 import {
@@ -116,6 +117,13 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
   const path = url.pathname.replace(/\/+$/, '') || '/';
   const method = request.method.toUpperCase();
   const parts = path.split('/').filter(Boolean);
+  // Only survey discovery, content and submission have an app variant. Normalize
+  // before rate limiting so both routes use the same public-write limits.
+  const channel = parts[0] === 'api' && parts[1] === 'app' ? 'app' : 'web';
+  if (channel === 'app') {
+    if (!['projects', 'surveys', 'questions'].includes(parts[2])) return json({ error: 'Not found' }, 404);
+    parts.splice(1, 1);
+  }
 
   if (env.PUBLIC_WRITE_RATE_LIMITER && isCostlyPublicWrite(parts, method)) {
     await checkRateLimit(env.PUBLIC_WRITE_RATE_LIMITER, `public-write:${clientIp(request)}`);
@@ -196,10 +204,10 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
 
   if (parts[0] === 'api' && parts[1] === 'projects' && parts[2] && method === 'GET') {
     if (parts[2] === 'domain' && parts.length === 3) {
-      return getPublicProjectByDomain(env, url.searchParams.get('host'));
+      return getPublicProjectByDomain(env, url.searchParams.get('host'), channel);
     }
     if (parts.length === 3) {
-      return getPublicProject(env, parts[2]);
+      return getPublicProject(env, parts[2], channel);
     }
   }
 
@@ -211,10 +219,10 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
       return json({ error: 'Not found' }, 404);
     }
     if (parts[2] === 'id' && parts[3] && parts[4] === 'questions') {
-      return getPublicQuestions(env, requiredIntegerParam(parts[3], 'surveyId', { min: 1 }));
+      return getPublicQuestions(env, requiredIntegerParam(parts[3], 'surveyId', { min: 1 }), channel);
     }
     if (parts[2] === 'id' && parts[3] && parts[4] === 'visibility-rules') {
-      return listPublicVisibilityRules(env, requiredIntegerParam(parts[3], 'surveyId', { min: 1 }));
+      return listPublicVisibilityRules(env, requiredIntegerParam(parts[3], 'surveyId', { min: 1 }), channel);
     }
   }
 
@@ -227,7 +235,14 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
     method === 'POST'
   ) {
     const anonymous = await requireAnonymous(request, env);
-    return submitResponse(request, env, requiredIntegerParam(parts[3], 'surveyId', { min: 1 }), anonymous, ctx);
+    return submitResponse(
+      request,
+      env,
+      requiredIntegerParam(parts[3], 'surveyId', { min: 1 }),
+      anonymous,
+      ctx,
+      channel,
+    );
   }
 
   if (parts[0] === 'api' && parts[1] === 'responses' && parts[2] && parts[3] === 'follow-up') {
@@ -265,7 +280,7 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
   }
 
   if (parts[0] === 'api' && parts[1] === 'questions' && parts[2] && parts[3] === 'choices' && method === 'GET') {
-    return getPublicChoices(env, requiredIntegerParam(parts[2], 'questionId', { min: 1 }));
+    return getPublicChoices(env, requiredIntegerParam(parts[2], 'questionId', { min: 1 }), channel);
   }
 
   if (parts[0] === 'api' && parts[1] === 'admin') {
@@ -360,6 +375,9 @@ async function routeAdmin(
     if (surveyId != null) {
       if (method === 'GET' && parts.length === 4) return getAdminSurvey(env, surveyId);
       if (method === 'PUT' && parts.length === 4) return updateSurvey(request, env, surveyId);
+      if (method === 'PUT' && parts.length === 5 && parts[4] === 'publication') {
+        return updateSurveyPublication(request, env, surveyId);
+      }
       if (method === 'DELETE' && parts.length === 4) return deleteSurvey(env, surveyId);
       if (method === 'POST' && parts[4] === 'publish') {
         return updateSurveyStatus(env, surveyId, 'published', ['draft'], 'Only draft surveys can be published');

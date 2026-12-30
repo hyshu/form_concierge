@@ -6,6 +6,67 @@ import 'package:http/testing.dart';
 import 'package:test/test.dart';
 
 void main() {
+  test('app listing defaults off for legacy surveys and survives edits', () {
+    final survey = Survey.fromJson(_surveyJson());
+    expect(survey.appListed, isFalse);
+    final listed = survey.copyWith(appListed: true, webEnabled: false);
+    final edited = Survey.fromJson(listed.toJson()).copyWith(slug: 'new');
+    expect(edited.appListed, isTrue);
+    expect(edited.webEnabled, isFalse);
+  });
+
+  test('publication switches only send the field that changed', () async {
+    final requests = <http.Request>[];
+    final client = Client(
+      'https://api.example.com',
+      httpClient: MockClient((request) async {
+        requests.add(request);
+        return http.Response(
+          jsonEncode({..._surveyJson(), 'appListed': true}),
+          200,
+        );
+      }),
+    );
+    addTearDown(client.close);
+    client.auth.token = 'admin-token';
+    final updated = await client.surveyAdmin.updatePublication(
+      1,
+      appListed: true,
+    );
+    expect(updated.appListed, isTrue);
+    await client.surveyAdmin.updatePublication(1, webEnabled: false);
+    expect(requests.map((r) => jsonDecode(r.body)), [
+      {'appListed': true},
+      {'webEnabled': false},
+    ]);
+    for (final request in requests) {
+      expect(request.method, 'PUT');
+      expect(request.url.path, '/api/admin/surveys/1/publication');
+      expect(request.headers['authorization'], 'Bearer admin-token');
+    }
+  });
+
+  test('app channel also applies to choices and domain lookup', () async {
+    final paths = <String>[];
+    final client = Client(
+      'https://api.example.com',
+      surveyChannel: SurveyChannel.app,
+      httpClient: MockClient((request) async {
+        paths.add(request.url.path);
+        return request.url.path.endsWith('/choices')
+            ? http.Response('[]', 200)
+            : http.Response('', 404);
+      }),
+    );
+    addTearDown(client.close);
+    await client.survey.getProjectByDomain('forms.example.org');
+    await client.survey.getChoicesForQuestion(12);
+    expect(paths, [
+      '/api/app/projects/domain',
+      '/api/app/questions/12/choices',
+    ]);
+  });
+
   test('login includes CAPTCHA token when supplied', () async {
     http.Request? captured;
     final client = Client(

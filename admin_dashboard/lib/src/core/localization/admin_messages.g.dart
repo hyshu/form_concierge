@@ -53,6 +53,7 @@ const adminLocalizedValues = <String, Map<String, String>>{
         "Erstelle deine erste Umfrage, um zu beginnen",
     "Create Survey": "Umfrage erstellen",
     "Web public": "Web-öffentlich",
+    "List in app": "In App anzeigen",
     "Open public form": "Öffentliches Formular öffnen",
     "New Project": "Neues Projekt",
     "Project Settings": "Projekteinstellungen",
@@ -486,6 +487,8 @@ const adminLocalizedValues = <String, Map<String, String>>{
     "Insufficient permissions": "Unzureichende Berechtigungen",
     "Failed to update web publication: ":
         "Webpublikation konnte nicht aktualisiert werden: {error}",
+    "Failed to update app listing: ":
+        "App-Anzeige konnte nicht aktualisiert werden: {error}",
     "Failed to load answers: ":
         "Antworten konnten nicht geladen werden: {error}",
     "Failed to load settings: ":
@@ -541,6 +544,7 @@ const adminLocalizedValues = <String, Map<String, String>>{
         "Create your first survey to get started",
     "Create Survey": "Create Survey",
     "Web public": "Web public",
+    "List in app": "List in app",
     "Open public form": "Open public form",
     "New Project": "New Project",
     "Project Settings": "Project Settings",
@@ -902,6 +906,7 @@ const adminLocalizedValues = <String, Map<String, String>>{
     "Failed to reopen survey: ": "Failed to reopen survey: {error}",
     "Failed to update web publication: ":
         "Failed to update web publication: {error}",
+    "Failed to update app listing: ": "Failed to update app listing: {error}",
     "Failed to load survey: ": "Failed to load survey: {error}",
     "Failed to load questions: ": "Failed to load questions: {error}",
     "Failed to create question: ": "Failed to create question: {error}",
@@ -985,6 +990,7 @@ const adminLocalizedValues = <String, Map<String, String>>{
         "Crea tu primera encuesta para empezar",
     "Create Survey": "Crear encuesta",
     "Web public": "Público en web",
+    "List in app": "Mostrar en la app",
     "Open public form": "Abrir formulario público",
     "New Project": "Nuevo proyecto",
     "Project Settings": "Configuración del proyecto",
@@ -1330,6 +1336,8 @@ const adminLocalizedValues = <String, Map<String, String>>{
     "Failed to reopen survey: ": "Error al reabrir la encuesta: {error}",
     "Failed to update web publication: ":
         "Error al actualizar la publicación web: {error}",
+    "Failed to update app listing: ":
+        "No se pudo actualizar la publicación en la app: {error}",
     "Failed to load survey: ": "Error al cargar la encuesta: {error}",
     "Failed to load questions: ": "Error al cargar las preguntas: {error}",
     "Failed to create question: ": "Error al crear la pregunta: {error}",
@@ -1445,6 +1453,7 @@ const adminLocalizedValues = <String, Map<String, String>>{
         "Créez votre première enquête pour commencer",
     "Create Survey": "Créer une enquête",
     "Web public": "Public sur le web",
+    "List in app": "Afficher dans l’appli",
     "Open public form": "Ouvrir le formulaire public",
     "New Project": "Nouveau projet",
     "Project Settings": "Paramètres du projet",
@@ -1795,6 +1804,8 @@ const adminLocalizedValues = <String, Map<String, String>>{
         "Échec de la réouverture de l'enquête : {error}",
     "Failed to update web publication: ":
         "Échec de la mise à jour de la publication web : {error}",
+    "Failed to update app listing: ":
+        "Impossible de modifier la visibilité dans l’appli: {error}",
     "Failed to load survey: ": "Échec du chargement de l'enquête : {error}",
     "Failed to load questions: ": "Échec du chargement des questions : {error}",
     "Failed to create question: ":
@@ -1920,6 +1931,7 @@ const adminLocalizedValues = <String, Map<String, String>>{
         "Crea il tuo primo sondaggio per iniziare",
     "Create Survey": "Crea sondaggio",
     "Web public": "Pubblico sul web",
+    "List in app": "Mostra nell’app",
     "Open public form": "Apri modulo pubblico",
     "New Project": "Nuovo progetto",
     "Project Settings": "Impostazioni progetto",
@@ -2264,6 +2276,8 @@ const adminLocalizedValues = <String, Map<String, String>>{
     "Failed to reopen survey: ": "Impossibile riaprire il sondaggio: {error}",
     "Failed to update web publication: ":
         "Impossibile aggiornare la pubblicazione web: {error}",
+    "Failed to update app listing: ":
+        "Impossibile aggiornare la visibilità nell’app: {error}",
     "Failed to load survey: ": "Impossibile caricare il sondaggio: {error}",
     "Failed to load questions: ": "Impossibile caricare le domande: {error}",
     "Failed to create question: ": "Impossibile creare la domanda: {error}",
@@ -2379,6 +2393,7 @@ const adminLocalizedValues = <String, Map<String, String>>{
     "Create your first survey to get started": "最初のアンケートを作成して開始します",
     "Create Survey": "アンケートを作成",
     "Web public": "Web公開",
+    "List in app": "アプリ掲載",
     "Open public form": "公開フォームを開く",
     "New Project": "新しいプロジェクト",
     "Project Settings": "プロジェクト設定",
@@ -2717,6 +2732,7 @@ const adminLocalizedValues = <String, Map<String, String>>{
     "Failed to close survey: ": "アンケートの終了に失敗しました: {error}",
     "Failed to reopen survey: ": "アンケートの再開に失敗しました: {error}",
     "Failed to update web publication: ": "Web公開設定の更新に失敗しました: {error}",
+    "Failed to update app listing: ": "アプリ掲載設定の更新に失敗しました: {error}",
     "Failed to load survey: ": "アンケートの読み込みに失敗しました: {error}",
     "Failed to load questions: ": "質問の読み込みに失敗しました: {error}",
     "Failed to create question: ": "質問の作成に失敗しました: {error}",
@@ -2795,6 +2811,7 @@ const adminLocalizedValues = <String, Map<String, String>>{
     "Create your first survey to get started": "첫 설문을 만들어 시작하세요",
     "Create Survey": "설문 만들기",
     "Web public": "Web 공개",
+    "List in app": "앱에 표시",
     "Open public form": "공개 양식 열기",
     "New Project": "새 프로젝트",
     "Project Settings": "프로젝트 설정",
@@ -3165,6 +3182,7 @@ const adminLocalizedValues = <String, Map<String, String>>{
         "포트와 보안 설정이 일치해야 합니다: 465/2465 → TLS, 587/2587 → STARTTLS. Resend: 호스트 smtp.resend.com, 사용자 이름 resend, 비밀번호 = API 키.",
     "Insufficient permissions": "권한이 부족합니다.",
     "Failed to update web publication: ": "웹 발행물 업데이트 실패: {error}",
+    "Failed to update app listing: ": "앱 표시 설정을 업데이트하지 못했습니다: {error}",
     "Failed to load answers: ": "답변을 로드하지 못했습니다: {error}",
     "Failed to load settings: ": "설정을 로드하지 못했습니다: {error}",
   },
@@ -3215,6 +3233,7 @@ const adminLocalizedValues = <String, Map<String, String>>{
     "Create your first survey to get started": "สร้างแบบสำรวจแรกเพื่อเริ่มต้น",
     "Create Survey": "สร้างแบบสำรวจ",
     "Web public": "เผยแพร่บนเว็บ",
+    "List in app": "แสดงในแอป",
     "Open public form": "เปิดฟอร์มสาธารณะ",
     "New Project": "โปรเจกต์ใหม่",
     "Project Settings": "การตั้งค่าโปรเจกต์",
@@ -3543,6 +3562,7 @@ const adminLocalizedValues = <String, Map<String, String>>{
     "Failed to reopen survey: ": "เปิดแบบสำรวจใหม่ล้มเหลว: {error}",
     "Failed to update web publication: ":
         "อัปเดตการเผยแพร่บนเว็บล้มเหลว: {error}",
+    "Failed to update app listing: ": "อัปเดตการแสดงในแอปไม่สำเร็จ: {error}",
     "Failed to load survey: ": "โหลดแบบสำรวจล้มเหลว: {error}",
     "Failed to load questions: ": "โหลดคำถามล้มเหลว: {error}",
     "Failed to create question: ": "สร้างคำถามล้มเหลว: {error}",
@@ -3654,6 +3674,7 @@ const adminLocalizedValues = <String, Map<String, String>>{
         "Başlamak için ilk anketinizi oluşturun",
     "Create Survey": "Anket oluştur",
     "Web public": "Webde herkese açık",
+    "List in app": "Uygulamada göster",
     "Open public form": "Herkese açık formu aç",
     "New Project": "Yeni proje",
     "Project Settings": "Proje ayarları",
@@ -3992,6 +4013,8 @@ const adminLocalizedValues = <String, Map<String, String>>{
     "Failed to close survey: ": "Anket kapatılamadı: {error}",
     "Failed to reopen survey: ": "Anket yeniden açılamadı: {error}",
     "Failed to update web publication: ": "Web yayını güncellenemedi: {error}",
+    "Failed to update app listing: ":
+        "Uygulamada gösterim ayarı güncellenemedi: {error}",
     "Failed to load survey: ": "Anket yüklenemedi: {error}",
     "Failed to load questions: ": "Sorular yüklenemedi: {error}",
     "Failed to create question: ": "Soru oluşturulamadı: {error}",
@@ -4101,6 +4124,7 @@ const adminLocalizedValues = <String, Map<String, String>>{
     "Create your first survey to get started": "创建第一个问卷即可开始",
     "Create Survey": "创建问卷",
     "Web public": "Web 公开",
+    "List in app": "在应用中显示",
     "Open public form": "打开公开表单",
     "New Project": "新建项目",
     "Project Settings": "项目设置",
@@ -4458,6 +4482,7 @@ const adminLocalizedValues = <String, Map<String, String>>{
         "端口与安全设置必须匹配：465/2465 → TLS，587/2587 → STARTTLS。Resend：主机 smtp.resend.com，用户名 resend，密码 = API 密钥。",
     "Insufficient permissions": "权限不足",
     "Failed to update web publication: ": "无法更新网络发布：{error}",
+    "Failed to update app listing: ": "更新应用显示设置失败: {error}",
     "Failed to load answers: ": "无法加载答案：{error}",
     "Failed to load settings: ": "无法加载设置：{error}",
   },
@@ -4507,6 +4532,7 @@ const adminLocalizedValues = <String, Map<String, String>>{
     "Create your first survey to get started": "建立第一份問卷即可開始",
     "Create Survey": "建立問卷",
     "Web public": "Web 公開",
+    "List in app": "在應用程式中顯示",
     "Open public form": "開啟公開表單",
     "New Project": "新增專案",
     "Project Settings": "專案設定",
@@ -4864,6 +4890,7 @@ const adminLocalizedValues = <String, Map<String, String>>{
         "連接埠與安全性設定必須相符：465/2465 → TLS，587/2587 → STARTTLS。Resend：主機 smtp.resend.com，使用者名稱 resend，密碼 = API 金鑰。",
     "Insufficient permissions": "權限不足",
     "Failed to update web publication: ": "無法更新網路發布：{error}",
+    "Failed to update app listing: ": "更新應用程式顯示設定失敗: {error}",
     "Failed to load answers: ": "無法載入答案：{error}",
     "Failed to load settings: ": "無法載入設定：{error}",
   },

@@ -56,14 +56,19 @@ class Client {
 
   /// Creates a client for the server URL with an optional HTTP transport. Closing this
   /// client also closes the supplied transport.
-  Client(String serverUrl, {http.Client? httpClient})
-    : baseUri = Uri.parse(
-        serverUrl.endsWith('/')
-            ? serverUrl.substring(0, serverUrl.length - 1)
-            : serverUrl,
-      ),
-      _httpClient = httpClient ?? http.Client() {
-    survey = SurveyEndpoint(this);
+  /// Set [surveyChannel] to [SurveyChannel.app] to use the app listing for
+  /// survey discovery, content and submission. Other endpoints are unchanged.
+  Client(
+    String serverUrl, {
+    http.Client? httpClient,
+    SurveyChannel surveyChannel = SurveyChannel.web,
+  }) : baseUri = Uri.parse(
+         serverUrl.endsWith('/')
+             ? serverUrl.substring(0, serverUrl.length - 1)
+             : serverUrl,
+       ),
+       _httpClient = httpClient ?? http.Client() {
+    survey = SurveyEndpoint(this, channel: surveyChannel);
     projectAdmin = ProjectAdminEndpoint(this);
     surveyAdmin = SurveyAdminEndpoint(this);
     questionAdmin = QuestionAdminEndpoint(this);

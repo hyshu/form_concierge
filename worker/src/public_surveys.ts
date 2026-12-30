@@ -27,6 +27,7 @@ import {
   queryInChunks,
   requiredInteger,
 } from './utils';
+import { availableSurveySql, publicationColumn, type SurveyChannel } from './survey_publication';
 import { normalizeDeviceInfo, normalizeMetadata } from './metadata';
 import {
   choiceToJson,
@@ -49,16 +50,20 @@ import { DEFAULT_QUOTA_LIMITS, ipQuotaSubject, quotaLimit, refundQuota, reserveQ
 /**
  * Returns the public project and available surveys associated with a slug.
  */
-export async function getPublicProject(env: Env, slug: string): Promise<Response> {
+export async function getPublicProject(env: Env, slug: string, channel: SurveyChannel = 'web'): Promise<Response> {
   const project = await env.DB.prepare(`SELECT * FROM projects WHERE slug = ?`).bind(slug).first<ProjectRow>();
   if (!project) throw new HttpError(404, 'Project not found');
-  return json(await publicProjectPayload(env, project));
+  return json(await publicProjectPayload(env, project, channel));
 }
 
 /**
  * Resolves a custom host name to its public project and available surveys.
  */
-export async function getPublicProjectByDomain(env: Env, domainValue: string | null): Promise<Response> {
+export async function getPublicProjectByDomain(
+  env: Env,
+  domainValue: string | null,
+  channel: SurveyChannel = 'web',
+): Promise<Response> {
   let customDomain: string | null = null;
   try {
     customDomain = optionalCustomDomain(domainValue);
@@ -71,15 +76,15 @@ export async function getPublicProjectByDomain(env: Env, domainValue: string | n
     .bind(customDomain)
     .first<ProjectRow>();
   if (!project) throw new HttpError(404, 'Project not found');
-  return json(await publicProjectPayload(env, project));
+  return json(await publicProjectPayload(env, project, channel));
 }
 
-async function publicProjectPayload(env: Env, project: ProjectRow) {
+async function publicProjectPayload(env: Env, project: ProjectRow, channel: SurveyChannel) {
   const [rows, turnstileConfigured] = await Promise.all([
     env.DB.prepare(
-      `SELECT * FROM surveys
-     WHERE project_id = ? AND status = 'published' AND web_enabled = 1
-     ORDER BY updated_at DESC`,
+      `SELECT s.* FROM surveys s
+     WHERE s.project_id = ? AND ${availableSurveySql(channel)}
+     ORDER BY s.updated_at DESC, s.id DESC`,
     )
       .bind(project.id)
       .all<SurveyRow>(),
@@ -87,24 +92,24 @@ async function publicProjectPayload(env: Env, project: ProjectRow) {
   ]);
   return {
     project: projectToJson(project),
-    surveys: rows.results
-      .filter(isAccepting)
-      .map((survey) => publicSurveyToJson(survey, captchaRequiredForSurvey(survey, turnstileConfigured))),
+    surveys: rows.results.map((survey) =>
+      publicSurveyToJson(survey, captchaRequiredForSurvey(survey, turnstileConfigured)),
+    ),
   };
 }
 
 /**
  * Returns questions for a survey that is available to respondents.
  */
-export async function getPublicQuestions(env: Env, surveyId: number): Promise<Response> {
-  const survey = await env.DB.prepare(`SELECT * FROM surveys WHERE id = ? AND status = 'published' AND web_enabled = 1`)
-    .bind(surveyId)
-    .first<SurveyRow>();
-  if (!survey || !isAccepting(survey)) return json([]);
+export async function getPublicQuestions(
+  env: Env,
+  surveyId: number,
+  channel: SurveyChannel = 'web',
+): Promise<Response> {
   const rows = await env.DB.prepare(
-    `SELECT * FROM questions
-     WHERE survey_id = ? AND is_deleted = 0
-     ORDER BY order_index`,
+    `SELECT q.* FROM questions q JOIN surveys s ON s.id = q.survey_id
+     WHERE q.survey_id = ? AND q.is_deleted = 0 AND ${availableSurveySql(channel)}
+     ORDER BY q.order_index`,
   )
     .bind(surveyId)
     .all<QuestionRow>();
@@ -114,16 +119,18 @@ export async function getPublicQuestions(env: Env, surveyId: number): Promise<Re
 /**
  * Returns choices for a question in a publicly available survey.
  */
-export async function getPublicChoices(env: Env, questionId: number): Promise<Response> {
-  const question = await env.DB.prepare(
-    `SELECT q.* FROM questions q
+export async function getPublicChoices(
+  env: Env,
+  questionId: number,
+  channel: SurveyChannel = 'web',
+): Promise<Response> {
+  const rows = await env.DB.prepare(
+    `SELECT c.* FROM choices c
+     JOIN questions q ON q.id = c.question_id
      JOIN surveys s ON s.id = q.survey_id
-     WHERE q.id = ? AND q.is_deleted = 0 AND s.status = 'published' AND s.web_enabled = 1`,
+     WHERE c.question_id = ? AND q.is_deleted = 0 AND ${availableSurveySql(channel)}
+     ORDER BY c.order_index`,
   )
-    .bind(questionId)
-    .first<QuestionRow>();
-  if (!question) return json([]);
-  const rows = await env.DB.prepare(`SELECT * FROM choices WHERE question_id = ? ORDER BY order_index`)
     .bind(questionId)
     .all<ChoiceRow>();
   return json(rows.results.map(choiceToJson));
@@ -139,9 +146,10 @@ export async function submitResponse(
   surveyId: number,
   anonymous: AnonymousContext,
   ctx?: ExecutionContext,
+  channel: SurveyChannel = 'web',
 ): Promise<Response> {
   const survey = await env.DB.prepare(`SELECT * FROM surveys WHERE id = ?`).bind(surveyId).first<SurveyRow>();
-  if (!survey || survey.status !== 'published' || survey.web_enabled !== 1 || !isAccepting(survey)) {
+  if (!survey || survey.status !== 'published' || survey[publicationColumn(channel)] !== 1 || !isAccepting(survey)) {
     throw new HttpError(400, 'Survey is not accepting responses');
   }
 

@@ -33,6 +33,32 @@ test('submitResponse rejects surveys that are not accepting responses', async ()
   );
 });
 
+test('app submissions require an active app listing and still enforce CAPTCHA', async () => {
+  const submit = (overrides: Partial<SurveyRow> = {}, channel: 'app' | 'web' = 'app') =>
+    submitResponse(
+      submitRequest({ answers: [] }),
+      submitEnv({ survey: acceptingSurvey({ web_enabled: 0, app_listed: 1, ...overrides }), questions: [] }),
+      1,
+      anonymousContext(),
+      executionContext(),
+      channel,
+    );
+
+  assert.equal((await submit()).status, 201);
+  assert.equal((await submit({ web_enabled: 1 })).status, 201);
+  await assertHttpErrorAsync(() => submit({}, 'web'), 400, 'Survey is not accepting responses');
+  for (const overrides of [
+    { web_enabled: 1, app_listed: 0 },
+    { status: 'draft' },
+    { status: 'closed' },
+    { starts_at: '2999-01-01T00:00:00.000Z' },
+    { ends_at: '2000-01-01T00:00:00.000Z' },
+  ] satisfies Partial<SurveyRow>[]) {
+    await assertHttpErrorAsync(() => submit(overrides), 400, 'Survey is not accepting responses');
+  }
+  await assertHttpErrorAsync(() => submit({ captcha_enabled: 1 }), 400, 'CAPTCHA token is required');
+});
+
 test('submitResponse requires a CAPTCHA token when the survey enables CAPTCHA', async () => {
   await assertHttpErrorAsync(
     () =>

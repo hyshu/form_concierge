@@ -101,6 +101,7 @@ void main() {
           'Enter project name',
           'Project name is required',
           'Web public',
+          'List in app',
         ];
 
         for (final locale in AppLocalizations.supportedLocales.skip(1)) {

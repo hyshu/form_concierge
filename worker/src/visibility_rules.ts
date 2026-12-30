@@ -10,6 +10,7 @@ import {
   requiredInteger,
   requiredIntegerParam,
 } from './utils';
+import { availableSurveySql, type SurveyChannel } from './survey_publication';
 import { mustSurvey } from './admin_records';
 import { visibilityRuleToJson } from './serializers';
 
@@ -47,11 +48,15 @@ export type NormalizedVisibilityRule = {
 /**
  * Returns visibility rules for a survey available to respondents.
  */
-export async function listPublicVisibilityRules(env: Env, surveyId: number): Promise<Response> {
+export async function listPublicVisibilityRules(
+  env: Env,
+  surveyId: number,
+  channel: SurveyChannel = 'web',
+): Promise<Response> {
   const rows = await env.DB.prepare(
     `SELECT r.* FROM question_visibility_rules r
      JOIN surveys s ON s.id = r.survey_id
-     WHERE r.survey_id = ? AND s.status = 'published' AND s.web_enabled = 1
+     WHERE r.survey_id = ? AND ${availableSurveySql(channel)}
      ORDER BY r.target_question_id, r.id`,
   )
     .bind(surveyId)

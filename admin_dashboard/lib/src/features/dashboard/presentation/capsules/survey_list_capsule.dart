@@ -161,12 +161,25 @@ class SurveyListManager {
   /// Changes public web availability and reloads the dashboard on success.
   Future<bool> updateSurveyWebEnabled(Survey survey, bool enabled) =>
       runVoidAndReload(
-        action: () => _client.surveyAdmin.update(
-          survey.copyWith(webEnabled: enabled, updatedAt: DateTime.now()),
+        action: () => _client.surveyAdmin.updatePublication(
+          survey.id!,
+          webEnabled: enabled,
         ),
         reload: loadSurveys,
         setError: _setError,
         errorMessage: 'Failed to update web publication',
+      );
+
+  /// Changes app listing without changing the public web page.
+  Future<bool> updateSurveyAppListed(Survey survey, bool listed) =>
+      runVoidAndReload(
+        action: () => _client.surveyAdmin.updatePublication(
+          survey.id!,
+          appListed: listed,
+        ),
+        reload: loadSurveys,
+        setError: _setError,
+        errorMessage: 'Failed to update app listing',
       );
 
   void _setError(String error) => _setState(state.copyWith(error: error));
