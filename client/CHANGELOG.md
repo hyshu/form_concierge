@@ -1,3 +1,13 @@
+## 0.4.1
+
+- Use `Client(..., surveyChannel: SurveyChannel.app)` to list and answer surveys
+  published in the app. Existing clients continue to use the web listing.
+- Read `Survey.appListed` and change app listing or web publication independently
+  with `surveyAdmin.updatePublication`.
+- Read `SurveyResponse.latestReplyId` in the admin response list and delete that
+  reply with `responseAnalytics.deleteLatestReply`. If a newer reply arrives,
+  the server rejects the deletion.
+
 ## 0.4.0
 
 - Add survey creation options for enabling administrator email notifications

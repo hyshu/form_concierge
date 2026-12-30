@@ -1,3 +1,12 @@
+## 0.4.1
+
+- Set **List in app** independently of **Web public** for each survey. App
+  listing is off by default for new and existing surveys.
+- Scroll through all translations when adding or editing a choice, including
+  when the on-screen keyboard is open.
+- Delete the latest reply to a response after confirmation. Earlier replies
+  and the original response remain available.
+
 ## 0.4.0
 
 - Configure administrator email notifications while creating a survey. Reuse the
